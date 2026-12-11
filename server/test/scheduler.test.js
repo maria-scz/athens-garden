@@ -6,11 +6,17 @@ import { newCard, dueDate, nextReview } from '../src/logic/scheduler.js';
 const NOW = new Date('2026-12-11T12:00:00Z');
 
 test('newCard starts with ease 2.5, interval 0 and reps 0', () => {
-  assert.fail('TODO: write the expectation');
+    const card = newCard(NOW);
+    assert.deepEqual(card, {
+        ease: 2.5,
+        interval: 0,
+        reps: 0,
+        dueDate: (NOW.toISOString()),
+    });
 });
 
 test('dueDate adds the interval in days to now', () => {
-  assert.fail('TODO: write the expectation');
+    assert.equal(dueDate(NOW, 3), '2026-12-14T12:00:00.000Z' );
 });
 
 test('Again resets reps to 0 and interval to 1 day', () => {
