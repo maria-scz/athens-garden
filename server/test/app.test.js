@@ -40,3 +40,23 @@ test('POST /cards/:id/review updates the card and logs the review', async () => 
     server.close();
     db.close();
 });
+
+test('GET /streak counts the days with reviews', async () => {
+    const db = openDb(':memory:');
+    const server = createApp(db).listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+    const base = `http://localhost:${server.address().port}`;
+  
+    const created = await (await fetch(`${base}/cards`, { method: 'POST' })).json();
+    await fetch(`${base}/cards/${created.id}/review`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ grade: 'good' }),
+    });
+    const body = await (await fetch(`${base}/streak`)).json();
+  
+    assert.equal(body.streak, 1);
+  
+    server.close();
+    db.close();
+});

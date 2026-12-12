@@ -38,5 +38,12 @@ export function createApp(db) {
         res.json(updated);
     });
 
+    app.get('/streak', (req, res) => {
+        const rows = db.prepare('SELECT DISTINCT reviewed_on FROM reviews').all();
+        const dates = rows.map((row) => row.reviewed_on);
+        const today = new Date().toISOString().slice(0, 10);
+        res.json({ streak: currentStreak(dates, today) });
+    });
+
     return app;
 }
