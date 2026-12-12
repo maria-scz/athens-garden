@@ -1,16 +1,15 @@
-// Spaced-repetition scheduler (simplified SM-2).
-// Every function here is pure: `now` is always an argument, and inputs are never mutated.
+// Spaced-repetition scheduler (simplified SM-2)
+// Every function here is pure: `now` is always an argument, and inputs are never mutated
 
 export const GRADES = ['again', 'hard', 'good', 'easy'];
 
-// Declare DEFAULT_EASE = 2.5 and MIN_EASE = 1.3 as constants.
-// Use them everywhere below instead of typing the numbers again.
+// Declare DEFAULT_EASE = 2.5 and MIN_EASE = 1.3 as constants
+// Use them everywhere below instead of typing the numbers again
 const DEFAULT_EASE = 2.5;
 const MIN_EASE = 1.3;
 
-// TODO: Return a new card object with 4 fields:
-//   ease = DEFAULT_EASE, interval = 0, reps = 0,
-//   dueDate = now as text (now.toISOString()).
+// Return a new card object with 4 fields:
+// ease = DEFAULT_EASE, interval = 0, reps = 0, dueDate = now as text (now.toISOString())
 export function newCard(now) {
     return {
         ease: DEFAULT_EASE,
@@ -20,12 +19,10 @@ export function newCard(now) {
     };
 }
 
-/*
-Due date = now + N days. 
-We do the math in ms so it stays plain arithmetic.
-*/ 
+
+//Due date = now + N days. We do the math in ms so it stays plain arithmetic.
 export function dueDate(now, intervalDays) {
-    const ms = now.getTime(); //variable for th ems in now
+    const ms = now.getTime(); // variable for the ms in now
     const msIntervalDays = intervalDays * 24 * 60 * 60 * 1000
     const msTotal = ms + msIntervalDays;
     return new Date(msTotal).toISOString();
