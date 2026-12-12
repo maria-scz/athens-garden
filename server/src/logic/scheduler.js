@@ -25,7 +25,7 @@ Due date = now + N days.
 We do the math in ms so it stays plain arithmetic.
 */ 
 export function dueDate(now, intervalDays) {
-    const ms = now.getTime(); //variblae for th ems in now
+    const ms = now.getTime(); //variable for th ems in now
     const msIntervalDays = intervalDays * 24 * 60 * 60 * 1000
     const msTotal = ms + msIntervalDays;
     return new Date(msTotal).toISOString();
@@ -43,4 +43,46 @@ export function dueDate(now, intervalDays) {
 // 8. For hard, good and easy: reps goes up 1.
 // 9. Set dueDate using the new interval and now.
 export function nextReview(card, grade, now) {
-}
+    if (!GRADES.includes(grade)) {
+      throw new Error(`Unknown grade: ${grade}`);
+    }
+  
+    // The first two successful reviews use fixed steps (1 and 6 days).
+    // After that, the interval grows by the ease factor.
+    let base;
+    if (card.reps === 0) base = 1;
+    else if (card.reps === 1) base = 6;
+    else base = Math.round(card.interval * card.ease);
+  
+    let ease = card.ease;
+    let interval;
+    let reps;
+  
+    if (grade === 'again') {
+      reps = 0;
+      interval = 1;
+      ease = Math.max(MIN_EASE, card.ease - 0.2);
+    } else if (grade === 'hard') {
+      reps = card.reps + 1;
+      interval = Math.round(base * 1.2);
+      ease = Math.max(MIN_EASE, card.ease - 0.15);
+    } else if (grade === 'good') {
+      reps = card.reps + 1;
+      interval = base;
+    } else {
+      // 'easy'
+      reps = card.reps + 1;
+      interval = Math.round(base * 1.3);
+      ease = card.ease + 0.15;
+    }
+  
+    // Return a new object. The spread copies the old card, and the
+    // explicit fields overwrite only what changed.
+    return {
+      ...card,
+      ease,
+      interval,
+      reps,
+      dueDate: dueDate(now, interval),
+    };
+  }

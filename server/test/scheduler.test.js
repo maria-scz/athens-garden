@@ -20,8 +20,10 @@ test('dueDate adds the interval in days to now', () => {
 });
 
 test('Again resets reps to 0 and interval to 1 day', () => {
-  assert.fail('TODO');
-});
+    const card = nextReview({ ease: 2.5, interval: 6, reps: 2, dueDate: NOW.toISOString() }, 'again', NOW);
+    assert.equal(card.reps, 0);
+    assert.equal(card.interval, 1);
+  });
 
 test('Again lowers ease by 0.2 but never below 1.3', () => {
   assert.fail('TODO');
