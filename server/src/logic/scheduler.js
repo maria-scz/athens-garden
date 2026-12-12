@@ -31,18 +31,9 @@ export function dueDate(now, intervalDays) {
     return new Date(msTotal).toISOString();
 }
 
-
-// TODO: Update a card after the user answers with `grade`. Return a NEW card.
-// 1. If grade is not in GRADES, throw an Error.
-// 2. Copy the card. Do not change the card you received.
-// 3. Compute base: reps 0 -> 1, reps 1 -> 6, otherwise round(interval * ease).
-// 4. If grade is 'again': reps = 0, interval = 1, ease goes down 0.2 (not below MIN_EASE).
-// 5. If grade is 'hard': interval = round(base * 1.2), ease goes down 0.15 (not below MIN_EASE).
-// 6. If grade is 'good': interval = base, ease stays the same.
-// 7. If grade is 'easy': interval = round(base * 1.3), ease goes up 0.15.
-// 8. For hard, good and easy: reps goes up 1.
-// 9. Set dueDate using the new interval and now.
+// NOTE: For hard, good and easy: reps goes up 1.
 export function nextReview(card, grade, now) {
+    // If grade is not in GRADES, throw an Error.
     if (!GRADES.includes(grade)) {
       throw new Error(`Unknown grade: ${grade}`);
     }
@@ -57,20 +48,23 @@ export function nextReview(card, grade, now) {
     let ease = card.ease;
     let interval;
     let reps;
-  
+    
+    // If grade is 'again': reps = 0, interval = 1, ease goes down 0.2 (not below MIN_EASE).
     if (grade === 'again') {
       reps = 0;
       interval = 1;
       ease = Math.max(MIN_EASE, card.ease - 0.2);
+    // If grade is 'hard': interval = round(base * 1.2), ease goes down 0.15 (not below MIN_EASE).
     } else if (grade === 'hard') {
       reps = card.reps + 1;
       interval = Math.round(base * 1.2);
       ease = Math.max(MIN_EASE, card.ease - 0.15);
+    // If grade is 'good': interval = base, ease stays the same.
     } else if (grade === 'good') {
       reps = card.reps + 1;
       interval = base;
     } else {
-      // 'easy'
+      // If grade is 'easy': interval = round(base * 1.3), ease goes up 0.15.
       reps = card.reps + 1;
       interval = Math.round(base * 1.3);
       ease = card.ease + 0.15;
@@ -78,6 +72,8 @@ export function nextReview(card, grade, now) {
   
     // Return a new object. The spread copies the old card, and the
     // explicit fields overwrite only what changed.
+
+    // Set dueDate using the new interval and now.
     return {
       ...card,
       ease,
