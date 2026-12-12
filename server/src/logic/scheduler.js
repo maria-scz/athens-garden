@@ -51,24 +51,25 @@ export function nextReview(card, grade, now) {
     
     // If grade is 'again': reps = 0, interval = 1, ease goes down 0.2 (not below MIN_EASE).
     if (grade === 'again') {
-      reps = 0;
-      interval = 1;
-      ease = Math.max(MIN_EASE, card.ease - 0.2);
+        reps = 0;
+        interval = 1;
+         ease = Math.max(MIN_EASE, card.ease - 0.2);
     // If grade is 'hard': interval = round(base * 1.2), ease goes down 0.15 (not below MIN_EASE).
     } else if (grade === 'hard') {
-      reps = card.reps + 1;
-      interval = Math.round(base * 1.2);
-      ease = Math.max(MIN_EASE, card.ease - 0.15);
+        reps = card.reps + 1;
+        interval = Math.max(1, Math.round(card.interval * 1.2));
+        ease = Math.max(MIN_EASE, card.ease - 0.15);
     // If grade is 'good': interval = base, ease stays the same.
     } else if (grade === 'good') {
-      reps = card.reps + 1;
-      interval = base;
+        reps = card.reps + 1;
+         interval = base;
     } else {
-      // If grade is 'easy': interval = round(base * 1.3), ease goes up 0.15.
-      reps = card.reps + 1;
-      interval = Math.round(base * 1.3);
-      ease = card.ease + 0.15;
+    // If grade is 'easy': interval = round(base * 1.3), ease goes up 0.15.
+        reps = card.reps + 1;
+        interval = Math.round(base * 1.3);
+        ease = card.ease + 0.15;
     }
+
   
     // Return a new object. The spread copies the old card, and the
     // explicit fields overwrite only what changed.
@@ -81,4 +82,4 @@ export function nextReview(card, grade, now) {
       reps,
       dueDate: dueDate(now, interval),
     };
-  }
+}

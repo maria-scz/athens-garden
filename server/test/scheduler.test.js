@@ -40,30 +40,52 @@ test('first Good gives interval 1 and reps 1', () => {
 });
 
 test('second Good gives interval 6', () => {
-  assert.fail('TODO');
+    const card = nextReview({ ease: 2.5, interval: 1, reps: 1, dueDate: NOW.toISOString() }, 'good', NOW);
+    assert.equal(card.interval, 6);
 });
-
+  
 test('Good multiplies interval by ease from the third review on', () => {
-  assert.fail('TODO');
+    const card = nextReview({ ease: 2.5, interval: 6, reps: 2, dueDate: NOW.toISOString() }, 'good', NOW);
+    assert.equal(card.interval, 15);
+    assert.equal(card.ease, 2.5);
 });
-
+  
 test('Hard gives a shorter interval than Good and lowers ease by 0.15', () => {
-  assert.fail('TODO');
+    const input = { ease: 2.5, interval: 6, reps: 2, dueDate: NOW.toISOString() };
+    const hard = nextReview(input, 'hard', NOW);
+    const good = nextReview(input, 'good', NOW);
+    assert.ok(hard.interval < good.interval);
+    assert.ok(Math.abs(hard.ease - 2.35) < 1e-9);
 });
-
+  
 test('Easy gives a longer interval than Good and raises ease by 0.15', () => {
-  assert.fail('TODO');
+    const input = { ease: 2.5, interval: 6, reps: 2, dueDate: NOW.toISOString() };
+    const easy = nextReview(input, 'easy', NOW);
+    const good = nextReview(input, 'good', NOW);
+    assert.ok(easy.interval > good.interval);
+    assert.ok(Math.abs(easy.ease - 2.65) < 1e-9);
 });
-
+  
 test('the worked example: Good, Good, Good, Hard, Again', () => {
-  // Expected values are in the table of the theory explanation.
-  assert.fail('TODO');
+    let card = newCard(NOW);
+    card = nextReview(card, 'good', NOW);
+    card = nextReview(card, 'good', NOW);
+    card = nextReview(card, 'good', NOW);
+    assert.equal(card.interval, 15);
+    card = nextReview(card, 'hard', NOW);
+    assert.equal(card.interval, 18);
+    card = nextReview(card, 'again', NOW);
+    assert.equal(card.interval, 1);
+    assert.equal(card.reps, 0);
 });
-
+  
 test('nextReview does not mutate the input card', () => {
-  assert.fail('TODO');
+    const card = newCard(NOW);
+    const before = JSON.stringify(card);
+    nextReview(card, 'good', NOW);
+    assert.equal(JSON.stringify(card), before);
 });
-
+  
 test('nextReview rejects an unknown grade', () => {
-  assert.fail('TODO');
+    assert.throws(() => nextReview(newCard(NOW), 'meh', NOW));
 });
