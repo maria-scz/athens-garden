@@ -34,7 +34,9 @@ test('Again lowers ease by 0.2 but never below 1.3', () => {
 });
 
 test('first Good gives interval 1 and reps 1', () => {
-  assert.fail('TODO');
+    const card = nextReview({ ease: 2.5, interval: 0, reps: 0, dueDate: NOW.toISOString() }, 'good', NOW);
+    assert.equal(card.interval, 1);
+    assert.equal(card.reps, 1);
 });
 
 test('second Good gives interval 6', () => {
