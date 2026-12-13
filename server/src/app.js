@@ -1,4 +1,5 @@
 import express from 'express';
+import cors from 'cors';
 import { newCard, nextReview } from './logic/scheduler.js';
 import { currentStreak } from './logic/streak.js';
 
@@ -6,6 +7,7 @@ import { currentStreak } from './logic/streak.js';
 // can use ':memory:' while the real server uses the file.
 export function createApp(db) {
     const app = express();
+    app.use(cors());
     app.use(express.json());
 
     app.post('/cards', (req, res) => {

@@ -3,6 +3,10 @@ import Plant from './Plant.jsx';
 
 const GRADES = ['again', 'hard', 'good', 'easy'];
 
+// In development this is empty, so fetch('/cards/due') goes through the Vite proxy.
+// In production Vercel injects the Render URL at build time.
+const API = import.meta.env.VITE_API_URL ?? '';
+
 export default function App() {
   const [cards, setCards] = useState([]);
   const [position, setPosition] = useState(0);
@@ -10,13 +14,13 @@ export default function App() {
   const [progress, setProgress] = useState({ streak: 0, total: 0 });
 
   function loadProgress() {
-    fetch('/streak')
+    fetch(`${API}/streak`)
       .then((res) => res.json())
       .then((data) => setProgress(data));
   }
 
   useEffect(() => {
-    fetch('/cards/due')
+    fetch(`${API}/cards/due`)
       .then((res) => res.json())
       .then((data) => setCards(data));
 
@@ -26,7 +30,7 @@ export default function App() {
   const card = position < cards.length ? cards[position] : null;
 
   async function reviewCard(grade) {
-    await fetch(`/cards/${card.id}/review`, {
+    await fetch(`${API}/cards/${card.id}/review`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ grade }),
