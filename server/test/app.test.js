@@ -92,7 +92,7 @@ test('POST /cards/:id/review updates the card and records the review', async () 
     db.close();
 });
 
-test('GET /streak counts the days with reviews', async () => {
+test('GET /streak counts the days and the total reviews', async () => {
     const db = openDb(':memory:');
     const server = createApp(db).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
@@ -115,6 +115,7 @@ test('GET /streak counts the days with reviews', async () => {
     const body = await res.json();
 
     assert.equal(body.streak, 1);
+    assert.equal(body.total, 1);
 
     server.close();
     db.close();

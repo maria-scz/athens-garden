@@ -60,7 +60,12 @@ export function createApp(db) {
         const rows = db.prepare('SELECT DISTINCT reviewed_on FROM reviews').all();
         const dates = rows.map((row) => row.reviewed_on);
         const today = new Date().toISOString().slice(0, 10);
-        res.json({ streak: currentStreak(dates, today) });
+    
+        // TODO: count all the rows in reviews with SELECT COUNT(*) AS total
+        const reviews = db.prepare('SELECT COUNT(*) AS total FROM reviews').get();
+    
+        // TODO: include that number as `total` in the object you pass to res.json
+        res.json({ streak: currentStreak(dates, today), total: reviews.total });
     });
 
     app.get('/cards/due', (req, res) => {
