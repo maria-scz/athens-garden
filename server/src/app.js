@@ -9,11 +9,29 @@ export function createApp(db) {
     app.use(express.json());
 
     app.post('/cards', (req, res) => {
+        // read front and back from req.body
+        const { front, back } = req.body ?? {};
+
+        // if either one is missing, return a 400 with res.status(400).json({ error: '...' })
+        // A card with no text would render blank in the UI, so reject it before touching the database.
+        if (!front || !back) {
+            return res.status(400).json({ error: 'Front and back are required.' });
+        }
+
         const card = newCard(new Date());
-        const result = db
-            .prepare('INSERT INTO cards (ease, interval, reps, due_date) VALUES (?, ?, ?, ?)')
-            .run(card.ease, card.interval, card.reps, card.dueDate);
-        res.status(201).json({ id: result.lastInsertRowid, ...card });
+
+        // add front and back to the column list, and two more ? placeholders
+        const result = db.prepare(
+            'INSERT INTO cards (front, back, ease, interval, reps, due_date) VALUES (?, ?, ?, ?, ?, ?)'
+        ).run(front, back, card.ease, card.interval, card.reps, card.dueDate);
+
+        // include front and back in the JSON you send back
+        res.status(201).json({
+            id: result.lastInsertRowid,
+            front,
+            back,
+            ...card
+        });
     });
 
 
@@ -43,6 +61,20 @@ export function createApp(db) {
         const dates = rows.map((row) => row.reviewed_on);
         const today = new Date().toISOString().slice(0, 10);
         res.json({ streak: currentStreak(dates, today) });
+    });
+
+    app.get('/cards/due', (req, res) => {
+        // build the current moment as an ISO string
+        const now = new Date().toISOString();
+
+        // SELECT all columns from cards where due_date is less than or equal to that moment
+        // TODO: order the results so the most overdue card comes first
+        const rows = db.prepare(
+            'SELECT * FROM cards WHERE due_date <= ? ORDER BY due_date ASC'
+        ).all(now);
+
+        // respond with the rows as JSON
+        res.json(rows);
     });
 
     return app;

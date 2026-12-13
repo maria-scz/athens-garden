@@ -17,6 +17,8 @@ export function openDb(path) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS cards (
       id INTEGER PRIMARY KEY,
+      front TEXT,
+      back TEXT,
       ease REAL,
       interval INTEGER,
       reps INTEGER,
