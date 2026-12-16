@@ -20,6 +20,8 @@ growing olive tree make the habit visible.
 - Keeps a daily streak that forgives one missed day a week.
 - Grows an olive tree through five stages as your review count goes up.
 
+![A review card with the answer revealed and the olive tree grown from the streak](docs/screenshot.png)
+
 ## How the scheduling works 📅
 
 Every card stores three numbers: an **ease** factor (how well you know it), an
