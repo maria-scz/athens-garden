@@ -15,6 +15,16 @@ const SEED_CARDS = [
     { front: 'τέχνη', back: 'craft, art' },
 ];
 
+/**
+ * Inserts ten Ancient Greek cards, but only when the table is empty.
+ *
+ * Render's free tier wipes the disk on every deploy, so without this the demo
+ * link would open an empty app. The emptiness check is what keeps restarts
+ * from duplicating the deck.
+ *
+ * @param {import('better-sqlite3').Database} db
+ * @returns {void}
+ */
 export function seedIfEmpty(db) {
     const { total } = db.prepare('SELECT COUNT(*) AS total FROM cards').get();
     if (total > 0) return;

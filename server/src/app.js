@@ -3,31 +3,42 @@ import cors from 'cors';
 import { newCard, nextReview } from './logic/scheduler.js';
 import { currentStreak } from './logic/streak.js';
 
-// Builds the Express app around an open database. The db is passed in so tests
-// can use ':memory:' while the real server uses the file.
+/**
+ * Builds the Express app around an open database.
+ *
+ * The database is injected rather than imported, so tests run against
+ * ':memory:' while production uses a file, and each test starts from an empty
+ * schema with nothing to clean up between runs.
+ *
+ * @param {import('better-sqlite3').Database} db
+ * @returns {import('express').Express}
+ */
 export function createApp(db) {
     const app = express();
     app.use(cors());
     app.use(express.json());
 
+    /**
+     * POST /cards — create a card from { front, back }.
+     * Both are required: a card with no text would render blank in the review
+     * flow, so it is rejected before it reaches the database.
+     * @returns 201 the new card · 400 missing front or back
+     */
     app.post('/cards', (req, res) => {
-        // read front and back from req.body
+        // ?? {} because a request with no body at all leaves req.body undefined,
+        // and destructuring that throws a 500 instead of returning our 400.
         const { front, back } = req.body ?? {};
 
-        // if either one is missing, return a 400 with res.status(400).json({ error: '...' })
-        // A card with no text would render blank in the UI, so reject it before touching the database.
         if (!front || !back) {
             return res.status(400).json({ error: 'Front and back are required.' });
         }
 
         const card = newCard(new Date());
 
-        // add front and back to the column list, and two more ? placeholders
         const result = db.prepare(
             'INSERT INTO cards (front, back, ease, interval, reps, due_date) VALUES (?, ?, ?, ?, ?, ?)'
         ).run(front, back, card.ease, card.interval, card.reps, card.dueDate);
 
-        // include front and back in the JSON you send back
         res.status(201).json({
             id: result.lastInsertRowid,
             front,
@@ -36,14 +47,23 @@ export function createApp(db) {
         });
     });
 
-
+    /**
+     * POST /cards/:id/review — grade a card and reschedule it.
+     * Runs nextReview, writes the new schedule, and records the review so the
+     * streak can be counted from it.
+     * @returns 200 the updated card · 400 unknown grade · 404 no such card
+     */
     app.post('/cards/:id/review', (req, res) => {
         const row = db.prepare('SELECT * FROM cards WHERE id = ?').get(req.params.id);
         if (!row) return res.status(404).json({ error: 'card not found' });
 
+        // The database stores due_date; the scheduler works with dueDate.
         const card = { ease: row.ease, interval: row.interval, reps: row.reps, dueDate: row.due_date };
         const now = new Date();
         let updated;
+
+        // nextReview throws on an unknown grade. Catching it here is what keeps
+        // the scheduler free of any knowledge of HTTP.
         try {
             updated = nextReview(card, req.body.grade, now);
         } catch (err) {
@@ -58,29 +78,35 @@ export function createApp(db) {
         res.json(updated);
     });
 
+    /**
+     * GET /streak — the current streak and the total number of reviews.
+     * The streak measures consistency; the total measures how much has been
+     * studied overall, and is what the olive tree grows from.
+     * @returns 200 { streak, total }
+     */
     app.get('/streak', (req, res) => {
         const rows = db.prepare('SELECT DISTINCT reviewed_on FROM reviews').all();
         const dates = rows.map((row) => row.reviewed_on);
         const today = new Date().toISOString().slice(0, 10);
-    
-        // TODO: count all the rows in reviews with SELECT COUNT(*) AS total
+
         const reviews = db.prepare('SELECT COUNT(*) AS total FROM reviews').get();
-    
-        // TODO: include that number as `total` in the object you pass to res.json
+
         res.json({ streak: currentStreak(dates, today), total: reviews.total });
     });
 
+    /**
+     * GET /cards/due — cards whose due date has passed, most overdue first.
+     * @returns 200 array of cards
+     */
     app.get('/cards/due', (req, res) => {
-        // build the current moment as an ISO string
         const now = new Date().toISOString();
 
-        // SELECT all columns from cards where due_date is less than or equal to that moment
-        // TODO: order the results so the most overdue card comes first
+        // Comparing ISO strings works because in that format alphabetical order
+        // and chronological order are the same, so SQLite needs no date type.
         const rows = db.prepare(
             'SELECT * FROM cards WHERE due_date <= ? ORDER BY due_date ASC'
         ).all(now);
 
-        // respond with the rows as JSON
         res.json(rows);
     });
 

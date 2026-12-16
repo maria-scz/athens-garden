@@ -1,10 +1,17 @@
 import { useState, useEffect } from 'react';
 import Plant from './Plant.jsx';
 
+/**
+ * The review flow and the garden.
+ *
+ * Cards due today are fetched once on load and then worked through in order.
+ * Grading waits for the server before advancing, so the card is already
+ * rescheduled by the time the next one appears, and the progress is reloaded
+ * afterwards so the tree grows in the moment.
+ */
+
 const GRADES = ['again', 'hard', 'good', 'easy'];
 
-// In development this is empty, so fetch('/cards/due') goes through the Vite proxy.
-// In production Vercel injects the Render URL at build time.
 const API = import.meta.env.VITE_API_URL ?? '';
 
 export default function App() {
